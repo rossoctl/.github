@@ -82,12 +82,15 @@ if [[ -d "$UP" ]]; then
   # e.g. ](https://github.com/rossoctl/cortex/blob/main/README.md) — names a real
   # file in another repository, where index.md does not exist, so rewriting it
   # produces a 404. The target is left alone when it is absolute (contains '://')
-  # or scheme-relative (starts with '//'). In the prefix '(/?[^/):]([^):]|:[^/])*)?',
-  # '([^):]|:[^/])*' admits no ':' that is followed by '/', which rules out a
+  # or scheme-relative (starts with '//'). In the prefix '(/?[^/):]([^):]|:[^/)])*)?',
+  # '([^):]|:[^/)])*' admits no ':' that is followed by '/', which rules out a
   # scheme; the leading '/?[^/):]' permits one root-relative slash but not two.
   # The whole prefix is optional, so a bare ](README.md) still rewrites.
+  # ':' excludes ')' as well as '/', so a target that ENDS in ':' — ](a:) —
+  # cannot carry the match past its own ')' and into the next link on the line,
+  # which would rewrite a scheme-relative target there (#240).
   find "$DEST" -name '*.md' -type f -print0 | while IFS= read -r -d '' f; do
-    sed -i.bak -E 's#\]\((/?[^/):]([^):]|:[^/])*)?README\.md#](\1index.md#g' "$f" \
+    sed -i.bak -E 's#\]\((/?[^/):]([^):]|:[^/)])*)?README\.md#](\1index.md#g' "$f" \
       && rm -f "$f.bak"
   done
   echo "==> docs/ mirrors rossoctl/rossoctl:$SUBDIR ($(find "$DEST" -type f | wc -l | tr -d ' ') files)."
