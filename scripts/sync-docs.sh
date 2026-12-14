@@ -144,8 +144,8 @@ echo "==> cortex/install.sh and cortex/install.ps1 copied from ${CORTEX_SRC_REPO
 
 # --- 3b. Cortex docs: docs/site/ -> cortex-docs/ (served at /cortex/*) --------
 # rossoctl/cortex keeps its full reference in docs/. The site publishes only
-# docs/site/: the short Cortex Docs section (overview, prerequisites, get started,
-# walkthrough). Links out of docs/site/ point at the file on GitHub. Without
+# docs/site/: the short Cortex Docs section (overview, prerequisites, get
+# started). Links out of docs/site/ point at the file on GitHub. Without
 # docs/site/index.md the section is skipped and the site builds without it.
 CORTEX_DOCS_DEST="$SITE_DIR/cortex-docs"
 rm -rf "$CORTEX_DOCS_DEST"

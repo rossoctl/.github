@@ -24,8 +24,8 @@ The old all-in-one **Docs** section (from `rossoctl/rossoctl:docs/`) is retired 
 
 The **Cortex Docs** section (`/cortex/*`) is synced from `docs/site/` in
 [`rossoctl/cortex`](https://github.com/rossoctl/cortex), into `cortex-docs/` (git-ignored). Only
-`docs/site/` is published. It is a short section: overview, prerequisites, get started, and a
-walkthrough. Links out of it point at the file on GitHub, where the full reference lives. With
+`docs/site/` is published. It is a short section: overview, prerequisites and get started.
+Links out of it point at the file on GitHub, where the full reference lives. With
 no `docs/site/index.md`, the site builds without the Cortex instance and its navbar item.
 
 ### The Moca section
