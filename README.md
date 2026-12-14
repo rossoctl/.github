@@ -37,6 +37,10 @@ The **Moca Docs** section (`/moca/*`) is synced the same way, from the `docs/` f
   and `adrs/`), its draft project page (`project/`) and its guide for docs contributors
   (`CONTRIBUTING-DOCS.md`). They are kept off
   the pages and out of search.
+- **Moca Sandbox only, for now.** The sync also leaves out the Moca Harness pages (`harness/`,
+  `operate/harness/`, `operate/day-2/`, the Harness quickstart, `reference/configuration.md`,
+  `api/CHANGELOG.md` and the two Harness explainers); the full list is `MOCA_EXCLUDED` in
+  `scripts/sync-docs.sh`. They stay in `rossoctl/moca`, and links to them point at GitHub.
 - Relative links that leave the published tree are rewritten to the file on GitHub
   (`scripts/rewrite-repo-links.mjs`).
 - **Publish guard.** If any file to be published matches moca's denylist, the whole Moca section
