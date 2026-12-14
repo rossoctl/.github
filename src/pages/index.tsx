@@ -1,5 +1,6 @@
 import React, {type ReactNode} from 'react';
 import Layout from '@theme/Layout';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import ProjectCards, {type ProjectCard} from '@site/src/components/ProjectCards';
 import Roadmap from '@site/src/components/Roadmap';
 import RuntimeDiagram from '@site/src/components/RuntimeDiagram';
@@ -8,7 +9,7 @@ import styles from './index.module.css';
 // The site's landing page: what rossoctl is, its two core projects, and where
 // the work is headed.
 
-const projects: ProjectCard[] = [
+const PROJECTS: ProjectCard[] = [
   {
     name: 'Moca',
     repo: 'rossoctl/moca',
@@ -37,6 +38,14 @@ const projects: ProjectCard[] = [
 ];
 
 export default function Home(): ReactNode {
+  // Link a card to its docs only when this build has them (docusaurus.config.ts
+  // customFields); otherwise ProjectCards links it to GitHub.
+  const {customFields} = useDocusaurusContext().siteConfig;
+  const hasDocs: Record<string, unknown> = {
+    '/moca/': customFields?.mocaDocs,
+    '/cortex/': customFields?.cortexDocs,
+  };
+  const projects = PROJECTS.map((p) => ({...p, docs: p.docs && hasDocs[p.docs] ? p.docs : undefined}));
   return (
     <Layout
       title="Scalable, secure primitives for agent systems"

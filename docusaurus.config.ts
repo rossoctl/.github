@@ -85,6 +85,14 @@ const config: Config = {
   tagline: 'Scalable, secure primitives for building agent systems.',
   favicon: 'img/favicon.svg',
 
+  // Which docs sections this build has, for client code. The landing page
+  // (src/pages/index.tsx) links a project card to its docs only when they
+  // exist, the way the navbar and footer do, and to GitHub otherwise.
+  customFields: {
+    mocaDocs: MOCA_ENABLED,
+    cortexDocs: CORTEX_ENABLED,
+  },
+
   // Note: the `future.v4`/`experimental_faster` (Rspack) bundler is intentionally
   // NOT enabled — it requires the extra @docusaurus/faster native package. The
   // default webpack bundler keeps this setup minimal and portable. Re-add

@@ -17,7 +17,7 @@ type Stage = {
 
 const STAGES: Stage[] = [
   {
-    when: '2026',
+    when: '2025',
     title: 'Monolithic harnesses',
     body: 'A few large agent harnesses, each tied to its own proprietary models, running on one machine.',
     work: {
