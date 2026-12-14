@@ -1,0 +1,57 @@
+/* Landing page layout. Uses the site's tokens (src/css/custom.css). */
+
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 4.5rem 1.5rem 5rem;
+}
+
+.hero {
+  max-width: 760px;
+}
+
+.title {
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  margin-bottom: 1.25rem;
+}
+
+.lead {
+  font-size: 1.25rem;
+  line-height: 1.6;
+  margin: 0;
+  color: var(--rosso-doc-lead-color, var(--ifm-font-color-base));
+}
+
+.section {
+  margin-top: 4.5rem;
+}
+
+.section h2 {
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+
+.sectionLead {
+  max-width: 760px;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin: 0;
+  color: var(--rosso-doc-lead-color, var(--ifm-font-color-base));
+}
+
+@media (max-width: 700px) {
+  .page {
+    padding-top: 2.5rem;
+  }
+  .title {
+    font-size: 2.25rem;
+  }
+  .lead {
+    font-size: 1.1rem;
+  }
+}

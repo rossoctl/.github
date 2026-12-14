@@ -19,7 +19,7 @@
 #   CORTEX_SRC_REPO=/path/to/local/cortex ./scripts/sync-docs.sh # likewise for cortex
 #   MOCA_SRC_REPO=/path/to/local/moca ./scripts/sync-docs.sh     # likewise for moca
 #   MOCA_REF=<branch|tag> ./scripts/sync-docs.sh                   # moca "next" ref (default: main)
-#   MOCA_RELEASE=<vX.Y.Z|none> ./scripts/sync-docs.sh              # moca release (default: the latest)
+#   MOCA_RELEASE=<vX.Y.Z|latest|none> ./scripts/sync-docs.sh       # moca release (default: none)
 
 set -euo pipefail
 
@@ -134,7 +134,7 @@ else
   CORTEX_SRC="$(mktemp -d)"
   trap 'rm -rf ${TMP:+"$TMP"} "$CORTEX_SRC"' EXIT
   git clone --depth 1 --filter=blob:none --sparse "$CORTEX_REPO_URL" "$CORTEX_SRC"
-  git -C "$CORTEX_SRC" sparse-checkout set scripts
+  git -C "$CORTEX_SRC" sparse-checkout set scripts docs/site
 fi
 mkdir -p "$SITE_DIR/cortex"
 rsync -a "$CORTEX_SRC/scripts/install.sh" "$SITE_DIR/cortex/install.sh"
@@ -142,15 +142,32 @@ rsync -a "$CORTEX_SRC/scripts/install.ps1" "$SITE_DIR/cortex/install.ps1"
 echo "==> cortex/install.sh and cortex/install.ps1 copied from ${CORTEX_SRC_REPO:-$CORTEX_REPO_URL}@$(git -C "$CORTEX_SRC" rev-parse --short HEAD)."
 
 
+# --- 3b. Cortex docs: docs/site/ -> cortex-docs/ (served at /cortex/*) --------
+# rossoctl/cortex keeps its full reference in docs/. The site publishes only
+# docs/site/: the short Cortex Docs section (overview, prerequisites, get
+# started). Links out of docs/site/ point at the file on GitHub. Without
+# docs/site/index.md the section is skipped and the site builds without it.
+CORTEX_DOCS_DEST="$SITE_DIR/cortex-docs"
+rm -rf "$CORTEX_DOCS_DEST"
+if [[ -f "$CORTEX_SRC/docs/site/index.md" ]]; then
+  rsync -a --exclude '.DS_Store' "$CORTEX_SRC/docs/site/" "$CORTEX_DOCS_DEST/"
+  node "$SCRIPT_DIR/rewrite-repo-links.mjs" "$CORTEX_DOCS_DEST" docs/site \
+    "https://github.com/rossoctl/cortex/blob/main"
+  echo "==> cortex-docs/ mirrors rossoctl/cortex:docs/site ($(find "$CORTEX_DOCS_DEST" -type f | wc -l | tr -d ' ') files)."
+else
+  echo "!! cortex: docs/site/index.md not found: Cortex Docs skipped." >&2
+fi
+
 # --- 4. Moca docs: rossoctl/moca:docs/ -> moca/ (served at /moca/*) -----------
 # moca/ is git-ignored and rebuilt on every sync. docusaurus.config.ts adds the
 # moca docs instance and its navbar item only when moca/index.md exists, so a
 # skipped sync leaves the site exactly as it was without Moca.
 #
 # Published from moca's docs/ is the user documentation only. Its design
-# records (specs/, notes/, plans/, archive/, demos/, adrs/) stay
-# in that repository; excluding them here keeps them out of the pages AND the
-# search index, not just the sidebar.
+# records (specs/, notes/, plans/, archive/, demos/, adrs/), its draft project
+# page (project/) and its guide for docs contributors (CONTRIBUTING-DOCS.md)
+# stay in that repository; excluding them here keeps them out of the pages AND
+# the search index, not just the sidebar.
 #
 # PUBLISH GUARD: moca's docs/.publish-denylist lists extended regular expressions
 # (one per line, '#' comments) that must never appear on the public site, e.g.
@@ -171,14 +188,16 @@ echo "==> cortex/install.sh and cortex/install.ps1 copied from ${CORTEX_SRC_REPO
 # the site publishes "next" alone. A failed lookup of the latest release fails
 # the sync, so a GitHub API outage never moves every page from /moca/* to
 # /moca/next/* and back: the deployed site stays as it was.
-#   MOCA_RELEASE=vX.Y.Z  publish that release instead of the latest one
-#   MOCA_RELEASE=none    publish "next" only (the default with MOCA_SRC_REPO)
+#   MOCA_RELEASE=none    publish "next" only, at /moca/*: the DEFAULT for now, while
+#                        the site shows a single, unversioned Moca Docs section
+#   MOCA_RELEASE=latest  publish the latest release too, which moves main to /moca/next/*
+#   MOCA_RELEASE=vX.Y.Z  publish that release
 # The lookup uses GITHUB_TOKEN when set: without it, GitHub allows 60 calls an
 # hour per address, which a shared runner can run out of.
 MOCA_REPO_URL="${MOCA_REPO_URL:-https://github.com/rossoctl/moca.git}"
 MOCA_REF="${MOCA_REF:-main}"
 MOCA_DEST="$SITE_DIR/moca"
-MOCA_EXCLUDED=(specs notes plans archive demos adrs)
+MOCA_EXCLUDED=(specs notes plans archive demos adrs project CONTRIBUTING-DOCS.md)
 MOCA_VERSIONS_FILE="$SITE_DIR/moca_versions.json"
 MOCA_VERSIONED_DOCS="$SITE_DIR/moca_versioned_docs"
 MOCA_VERSIONED_SIDEBARS="$SITE_DIR/moca_versioned_sidebars"
@@ -279,7 +298,8 @@ else
 fi
 
 # 4b. The release.
-if [[ -n "${MOCA_RELEASE:-}" ]]; then
+MOCA_RELEASE="${MOCA_RELEASE:-none}"
+if [[ "$MOCA_RELEASE" != latest ]]; then
   MOCA_TAG="$MOCA_RELEASE"
 elif [[ -n "${MOCA_SRC_REPO:-}" ]]; then
   MOCA_TAG=none

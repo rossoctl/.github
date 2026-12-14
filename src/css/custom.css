@@ -249,73 +249,6 @@ h6 {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 15a2 2 0 1 1-2-2h2v2zm1 0a2 2 0 0 1 4 0v5a2 2 0 0 1-4 0v-5zM9 6a2 2 0 1 1 2-2v2H9zm0 1a2 2 0 0 1 0 4H4a2 2 0 0 1 0-4h5zm9 2a2 2 0 1 1 2 2h-2V9zm-1 0a2 2 0 0 1-4 0V4a2 2 0 0 1 4 0v5zm-2 9a2 2 0 1 1-2 2v-2h2zm0-1a2 2 0 0 1 0-4h5a2 2 0 0 1 0 4h-5z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* ===== ECOSYSTEM LANDING (welcome.mdx) =====
-   Scoped to .rosso-landing so it never affects docs pages. Smaller, consistent
-   heading scale; restyled CTAs; and higher-contrast cards. */
-/* Content column matches the design's ~672px, centered in the doc area. */
-.rosso-landing {
-  max-width: 672px;
-  margin-left: auto;
-  margin-right: auto;
-}
-.rosso-landing h1 {
-  font-size: 3rem;
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  margin-bottom: 0.75rem;
-}
-.rosso-landing .rosso-intro p {
-  font-size: 1.5rem;
-  line-height: 1.45;
-}
-.rosso-landing h2 {
-  font-size: 2rem;
-  font-weight: 500;
-  line-height: 1.2;
-  margin-top: 3rem;
-  margin-bottom: 0.5rem;
-}
-.rosso-landing h3 {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  line-height: 1.3;
-  margin: 0;
-}
-.rosso-landing p,
-.rosso-landing li {
-  font-size: 1rem;
-  line-height: 1.65;
-}
-/* Intro flows at the same width as the rest of the page content. */
-
-/* CTAs — red filled (Get started) + red outline (Learn more), per design */
-.rosso-landing .button {
-  font-weight: 500;
-  font-size: 0.95rem;
-}
-.rosso-landing .cta-primary,
-.rosso-landing .cta-primary:visited {
-  background-color: var(--ifm-color-primary);
-  border: 1px solid var(--ifm-color-primary);
-  color: #ffffff;
-}
-.rosso-landing .cta-primary:hover {
-  background-color: var(--ifm-color-primary-dark);
-  border-color: var(--ifm-color-primary-dark);
-  color: #ffffff;
-}
-.rosso-landing .cta-secondary,
-.rosso-landing .cta-secondary:visited {
-  background-color: transparent;
-  border: 1px solid var(--ifm-color-primary);
-  color: var(--ifm-color-primary);
-}
-.rosso-landing .cta-secondary:hover {
-  background-color: rgba(238, 0, 0, 0.08);
-  color: var(--ifm-color-primary);
-}
-
 /* ===== NAVBAR (design tokens) ===== */
 /* Single light divider under the header, no drop shadow (per the design). */
 .navbar {
@@ -391,10 +324,9 @@ h6 {
 /* ============================================================================
  * DOCUMENTATION READING TYPOGRAPHY
  *
- * Scoped to the documentation and contributing instances only, via the
- * plugin-id class Docusaurus puts on <html>. The ecosystem landing page
- * (plugin-id-ecosystem) keeps the marketing type scale above — its 3rem hero
- * is deliberate and is not touched here.
+ * Scoped to the Moca Docs, Cortex Docs and Contributing instances, via the
+ * plugin-id class Docusaurus puts on <html>. The landing page
+ * (src/pages/index.tsx) has its own type scale and is not touched here.
  *
  * Why: the site-wide scale is tuned for a landing page. On a long reference
  * page it read as bulky, because h1 was 3rem against 0.875rem body — a 3.4x
@@ -425,7 +357,8 @@ h6 {
 
 /* ---------- Body ---------- */
 
-.plugin-id-default .markdown,
+.plugin-id-moca .markdown,
+.plugin-id-cortex .markdown,
 .plugin-id-contributing .markdown {
   font-size: 1rem;
   line-height: 1.7;
@@ -433,23 +366,36 @@ h6 {
 }
 
 /* Tables, code and diagrams are allowed to use the full column width. */
-.plugin-id-default .markdown > table,
-.plugin-id-default .markdown > .theme-code-block,
-.plugin-id-default .markdown > p > img,
-.plugin-id-default .markdown > .docusaurus-mermaid-container,
+.plugin-id-moca .markdown > table,
+.plugin-id-cortex .markdown > table,
+.plugin-id-moca .markdown > .theme-code-block,
+.plugin-id-cortex .markdown > .theme-code-block,
+.plugin-id-moca .markdown > .docusaurus-mermaid-container,
+.plugin-id-cortex .markdown > .docusaurus-mermaid-container,
 .plugin-id-contributing .markdown > table,
 .plugin-id-contributing .markdown > .theme-code-block {
   max-width: none;
 }
 
-.plugin-id-default .markdown p,
+/* Images, such as wide terminal screenshots, scale down to the text column so
+   they never run under the table of contents. */
+.plugin-id-moca .markdown img,
+.plugin-id-cortex .markdown img,
+.plugin-id-contributing .markdown img {
+  max-width: 100%;
+  height: auto;
+}
+
+.plugin-id-moca .markdown p,
+.plugin-id-cortex .markdown p,
 .plugin-id-contributing .markdown p {
   margin-bottom: 1.1rem;
 }
 
 /* ---------- Headings ---------- */
 
-.plugin-id-default .markdown h1,
+.plugin-id-moca .markdown h1,
+.plugin-id-cortex .markdown h1,
 .plugin-id-contributing .markdown h1 {
   font-size: 2.25rem;
   font-weight: 500;
@@ -461,7 +407,8 @@ h6 {
 /* The first paragraph after the title is the page's standfirst. Every docs page
    opens with a one- or two-sentence orientation, so give it slightly larger,
    quieter type — it separates "what this page is" from the body. */
-.plugin-id-default .markdown > header + p,
+.plugin-id-moca .markdown > header + p,
+.plugin-id-cortex .markdown > header + p,
 .plugin-id-contributing .markdown > header + p {
   font-size: 1.1875rem;
   line-height: 1.6;
@@ -472,7 +419,8 @@ h6 {
 /* h2 opens a section, so it gets air above and a hairline rule under it. The
    rule is what lets you find section boundaries while scrolling, and is the
    main reason long pages stop reading as one undifferentiated block. */
-.plugin-id-default .markdown h2,
+.plugin-id-moca .markdown h2,
+.plugin-id-cortex .markdown h2,
 .plugin-id-contributing .markdown h2 {
   font-size: 1.5rem;
   font-weight: 600;
@@ -484,7 +432,8 @@ h6 {
   border-bottom: 1px solid var(--rosso-doc-rule);
 }
 
-.plugin-id-default .markdown h3,
+.plugin-id-moca .markdown h3,
+.plugin-id-cortex .markdown h3,
 .plugin-id-contributing .markdown h3 {
   font-size: 1.1875rem;
   font-weight: 600;
@@ -493,7 +442,8 @@ h6 {
   margin-bottom: 0.65rem;
 }
 
-.plugin-id-default .markdown h4,
+.plugin-id-moca .markdown h4,
+.plugin-id-cortex .markdown h4,
 .plugin-id-contributing .markdown h4 {
   font-size: 1rem;
   font-weight: 600;
@@ -502,8 +452,10 @@ h6 {
   margin-bottom: 0.5rem;
 }
 
-.plugin-id-default .markdown h5,
-.plugin-id-default .markdown h6,
+.plugin-id-moca .markdown h5,
+.plugin-id-cortex .markdown h5,
+.plugin-id-moca .markdown h6,
+.plugin-id-cortex .markdown h6,
 .plugin-id-contributing .markdown h5,
 .plugin-id-contributing .markdown h6 {
   font-size: 0.9375rem;
@@ -514,28 +466,34 @@ h6 {
 }
 
 /* A heading immediately after the title should not add its usual top margin. */
-.plugin-id-default .markdown > header + h2,
+.plugin-id-moca .markdown > header + h2,
+.plugin-id-cortex .markdown > header + h2,
 .plugin-id-contributing .markdown > header + h2 {
   margin-top: 1.5rem;
 }
 
 /* ---------- Lists ---------- */
 
-.plugin-id-default .markdown ul,
-.plugin-id-default .markdown ol,
+.plugin-id-moca .markdown ul,
+.plugin-id-cortex .markdown ul,
+.plugin-id-moca .markdown ol,
+.plugin-id-cortex .markdown ol,
 .plugin-id-contributing .markdown ul,
 .plugin-id-contributing .markdown ol {
   padding-left: 1.35rem;
   margin-bottom: 1.1rem;
 }
 
-.plugin-id-default .markdown li,
+.plugin-id-moca .markdown li,
+.plugin-id-cortex .markdown li,
 .plugin-id-contributing .markdown li {
   margin-bottom: 0.4rem;
 }
 
-.plugin-id-default .markdown li > ul,
-.plugin-id-default .markdown li > ol {
+.plugin-id-moca .markdown li > ul,
+.plugin-id-cortex .markdown li > ul,
+.plugin-id-moca .markdown li > ol,
+.plugin-id-cortex .markdown li > ol {
   margin-top: 0.4rem;
   margin-bottom: 0.4rem;
 }
@@ -544,9 +502,12 @@ h6 {
 
 /* Brand red carries a lot of weight in running text. Underlining it means a
    link reads as a link rather than as emphasis. */
-.plugin-id-default .markdown p > a,
-.plugin-id-default .markdown li > a,
-.plugin-id-default .markdown td > a,
+.plugin-id-moca .markdown p > a,
+.plugin-id-cortex .markdown p > a,
+.plugin-id-moca .markdown li > a,
+.plugin-id-cortex .markdown li > a,
+.plugin-id-moca .markdown td > a,
+.plugin-id-cortex .markdown td > a,
 .plugin-id-contributing .markdown p > a,
 .plugin-id-contributing .markdown li > a {
   text-decoration: underline;
@@ -556,7 +517,8 @@ h6 {
 
 /* ---------- Code ---------- */
 
-.plugin-id-default .markdown code,
+.plugin-id-moca .markdown code,
+.plugin-id-cortex .markdown code,
 .plugin-id-contributing .markdown code {
   font-family: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas,
     monospace;
@@ -565,7 +527,8 @@ h6 {
 
 /* Inline code: a quiet tint, no border — a border on every symbol name makes a
    reference page look like a form. */
-.plugin-id-default .markdown :not(pre) > code,
+.plugin-id-moca .markdown :not(pre) > code,
+.plugin-id-cortex .markdown :not(pre) > code,
 .plugin-id-contributing .markdown :not(pre) > code {
   background: var(--rosso-code-bg);
   border: none;
@@ -574,7 +537,8 @@ h6 {
   color: inherit;
 }
 
-.plugin-id-default .theme-code-block,
+.plugin-id-moca .theme-code-block,
+.plugin-id-cortex .theme-code-block,
 .plugin-id-contributing .theme-code-block {
   --prism-background-color: var(--rosso-code-bg) !important;
   box-shadow: none;
@@ -583,7 +547,8 @@ h6 {
   margin-bottom: 1.5rem;
 }
 
-.plugin-id-default .theme-code-block pre code,
+.plugin-id-moca .theme-code-block pre code,
+.plugin-id-cortex .theme-code-block pre code,
 .plugin-id-contributing .theme-code-block pre code {
   font-size: 0.875rem;
   line-height: 1.65;
@@ -591,7 +556,8 @@ h6 {
 
 /* ---------- Tables ---------- */
 
-.plugin-id-default .markdown table,
+.plugin-id-moca .markdown table,
+.plugin-id-cortex .markdown table,
 .plugin-id-contributing .markdown table {
   display: table;
   width: 100%;
@@ -602,34 +568,39 @@ h6 {
   margin-bottom: 1.75rem;
 }
 
-.plugin-id-default .markdown table thead tr,
+.plugin-id-moca .markdown table thead tr,
+.plugin-id-cortex .markdown table thead tr,
 .plugin-id-contributing .markdown table thead tr {
   background: var(--rosso-table-head-bg);
   border-bottom: 1px solid var(--rosso-doc-rule);
 }
 
-.plugin-id-default .markdown table th,
+.plugin-id-moca .markdown table th,
+.plugin-id-cortex .markdown table th,
 .plugin-id-contributing .markdown table th {
   font-weight: 600;
   text-align: left;
   padding: 0.7rem 0.9rem;
 }
 
-.plugin-id-default .markdown table td,
+.plugin-id-moca .markdown table td,
+.plugin-id-cortex .markdown table td,
 .plugin-id-contributing .markdown table td {
   padding: 0.7rem 0.9rem;
   border-top: 1px solid var(--rosso-doc-rule);
 }
 
 /* Infima stripes alternate rows; hairlines read cleaner on a reference table. */
-.plugin-id-default .markdown table tr:nth-child(2n),
+.plugin-id-moca .markdown table tr:nth-child(2n),
+.plugin-id-cortex .markdown table tr:nth-child(2n),
 .plugin-id-contributing .markdown table tr:nth-child(2n) {
   background: transparent;
 }
 
 /* ---------- Admonitions ---------- */
 
-.plugin-id-default .theme-admonition,
+.plugin-id-moca .theme-admonition,
+.plugin-id-cortex .theme-admonition,
 .plugin-id-contributing .theme-admonition {
   border-radius: 4px;
   border-left-width: 3px;
@@ -637,19 +608,21 @@ h6 {
   margin-bottom: 1.5rem;
 }
 
-.plugin-id-default .theme-admonition p:last-child {
+.plugin-id-moca .theme-admonition p:last-child,
+.plugin-id-cortex .theme-admonition p:last-child {
   margin-bottom: 0;
 }
 
 /* ---------- Sidebar ---------- */
 
-.plugin-id-default .theme-doc-sidebar-menu {
+.plugin-id-moca .theme-doc-sidebar-menu,
+.plugin-id-cortex .theme-doc-sidebar-menu {
   font-size: 0.9375rem;
 }
 
 /* Top-level section headings read as group labels, the way they do in a
    reference manual: small, letter-spaced, quiet. They stay clickable. */
-.plugin-id-default
+:is(.plugin-id-moca, .plugin-id-cortex)
   .theme-doc-sidebar-menu
   > .theme-doc-sidebar-item-category-level-1
   > .menu__list-item-collapsible
@@ -661,29 +634,33 @@ h6 {
   color: var(--rosso-sidebar-label);
 }
 
-.plugin-id-default
+:is(.plugin-id-moca, .plugin-id-cortex)
   .theme-doc-sidebar-menu
   > .theme-doc-sidebar-item-category-level-1 {
   margin-top: 1.25rem;
 }
 
-.plugin-id-default .menu__link {
+.plugin-id-moca .menu__link,
+.plugin-id-cortex .menu__link {
   line-height: 1.45;
 }
 
 /* ---------- Table of contents ---------- */
 
-.plugin-id-default .table-of-contents {
+.plugin-id-moca .table-of-contents,
+.plugin-id-cortex .table-of-contents {
   font-size: 0.8125rem;
   line-height: 1.5;
   border-left: none;
 }
 
-.plugin-id-default .table-of-contents__left-border {
+.plugin-id-moca .table-of-contents__left-border,
+.plugin-id-cortex .table-of-contents__left-border {
   border-left: none;
 }
 
-.plugin-id-default .theme-doc-toc-desktop > .table-of-contents::before {
+.plugin-id-moca .theme-doc-toc-desktop > .table-of-contents::before,
+.plugin-id-cortex .theme-doc-toc-desktop > .table-of-contents::before {
   content: 'On this page';
   display: block;
   font-size: 0.6875rem;
@@ -694,11 +671,13 @@ h6 {
   padding: 0 0 0.6rem 0.6rem;
 }
 
-.plugin-id-default .table-of-contents__link {
+.plugin-id-moca .table-of-contents__link,
+.plugin-id-cortex .table-of-contents__link {
   color: var(--rosso-sidebar-label);
 }
 
-.plugin-id-default .table-of-contents__link--active {
+.plugin-id-moca .table-of-contents__link--active,
+.plugin-id-cortex .table-of-contents__link--active {
   font-weight: 500;
 }
 
@@ -739,4 +718,146 @@ h6 {
 
 .theme-announcement-bar button:hover {
   opacity: 1;
+}
+
+/* ============================================================================
+ * DIAGRAMS (Mermaid)
+ *
+ * One visual language for every diagram, the same as the landing page's:
+ * cards with a thin neutral border, red for rossoctl components, groups with
+ * a red outline and a small uppercase label, quiet grey arrows. Diagrams opt in
+ * to the accent with `class <node> accent` (and `classDef accent
+ * font-style:normal` in the diagram, so GitHub still renders it). External
+ * systems use `class <node> ext`.
+ *
+ * Mermaid writes its own id-scoped rules, so these need !important.
+ * ==========================================================================*/
+
+:root {
+  --rosso-dia-node-bg: #ffffff;
+  --rosso-dia-node-border: #c6c6c6;
+  --rosso-dia-text: #161616;
+  --rosso-dia-muted: #525252;
+  --rosso-dia-line: #8d8d8d;
+  --rosso-dia-accent-bg: #ffffff;
+  --rosso-dia-group-bg: rgba(238, 0, 0, 0.035);
+  --rosso-dia-label-bg: var(--ifm-background-color);
+}
+[data-theme='dark'] {
+  --rosso-dia-node-bg: #1c1c1c;
+  --rosso-dia-node-border: #525252;
+  --rosso-dia-text: #f4f4f4;
+  --rosso-dia-muted: #a8a8a8;
+  --rosso-dia-line: #8d8d8d;
+  --rosso-dia-accent-bg: #1c1c1c;
+  --rosso-dia-group-bg: rgba(238, 0, 0, 0.07);
+}
+
+.docusaurus-mermaid-container {
+  display: flex;
+  justify-content: center;
+  margin: 1.75rem 0 2rem;
+}
+.docusaurus-mermaid-container svg {
+  max-width: 100% !important;
+  height: auto;
+  font-family: var(--ifm-font-family-base) !important;
+}
+
+/* Nodes */
+.docusaurus-mermaid-container .node rect,
+.docusaurus-mermaid-container .node polygon,
+.docusaurus-mermaid-container .node circle,
+.docusaurus-mermaid-container .node ellipse,
+.docusaurus-mermaid-container .node path {
+  fill: var(--rosso-dia-node-bg) !important;
+  stroke: var(--rosso-dia-node-border) !important;
+  stroke-width: 1px !important;
+}
+.docusaurus-mermaid-container .node rect {
+  rx: 6px;
+  ry: 6px;
+}
+.docusaurus-mermaid-container .node .nodeLabel,
+.docusaurus-mermaid-container .node .label {
+  color: var(--rosso-dia-muted) !important;
+  fill: var(--rosso-dia-muted) !important;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.docusaurus-mermaid-container .node .nodeLabel b,
+.docusaurus-mermaid-container .node .nodeLabel strong {
+  color: var(--rosso-dia-text);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* rossoctl components */
+.docusaurus-mermaid-container .node.accent rect,
+.docusaurus-mermaid-container .node.accent polygon,
+.docusaurus-mermaid-container .node.accent path,
+.docusaurus-mermaid-container .node.accent circle,
+.docusaurus-mermaid-container .node.accent ellipse {
+  fill: var(--rosso-dia-accent-bg) !important;
+  stroke: var(--ifm-color-primary) !important;
+  stroke-width: 1.5px !important;
+}
+
+/* External systems: models, tools, people */
+.docusaurus-mermaid-container .node.ext rect,
+.docusaurus-mermaid-container .node.ext polygon,
+.docusaurus-mermaid-container .node.ext path {
+  fill: transparent !important;
+  stroke-dasharray: 4 3;
+}
+
+/* Groups */
+.docusaurus-mermaid-container .cluster rect {
+  fill: var(--rosso-dia-group-bg) !important;
+  stroke: var(--ifm-color-primary) !important;
+  stroke-width: 1px !important;
+  rx: 8px;
+  ry: 8px;
+}
+.docusaurus-mermaid-container .cluster .nodeLabel,
+.docusaurus-mermaid-container .cluster-label .nodeLabel,
+.docusaurus-mermaid-container .cluster text {
+  color: var(--ifm-color-primary) !important;
+  fill: var(--ifm-color-primary) !important;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Edges */
+.docusaurus-mermaid-container .flowchart-link,
+.docusaurus-mermaid-container .edgePath .path,
+.docusaurus-mermaid-container path.relation {
+  stroke: var(--rosso-dia-line) !important;
+  stroke-width: 1.25px !important;
+}
+.docusaurus-mermaid-container marker path,
+.docusaurus-mermaid-container .marker {
+  fill: var(--rosso-dia-line) !important;
+  stroke: var(--rosso-dia-line) !important;
+}
+.docusaurus-mermaid-container .edgeLabel,
+.docusaurus-mermaid-container .edgeLabel p,
+.docusaurus-mermaid-container .edgeLabel span,
+.docusaurus-mermaid-container .labelBkg {
+  background-color: var(--rosso-dia-label-bg) !important;
+  color: var(--rosso-dia-muted) !important;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 11px;
+}
+.docusaurus-mermaid-container .edgeLabel rect {
+  fill: var(--rosso-dia-label-bg) !important;
+}
+
+/* Themed diagrams: a page shows `x-light.svg#gh-light-mode-only` and
+   `x-dark.svg#gh-dark-mode-only` side by side, as GitHub does. */
+[data-theme='light'] img[src*='#gh-dark-mode-only'],
+[data-theme='dark'] img[src*='#gh-light-mode-only'] {
+  display: none;
 }
