@@ -197,7 +197,12 @@ fi
 MOCA_REPO_URL="${MOCA_REPO_URL:-https://github.com/rossoctl/moca.git}"
 MOCA_REF="${MOCA_REF:-main}"
 MOCA_DEST="$SITE_DIR/moca"
-MOCA_EXCLUDED=(specs notes plans archive demos adrs project CONTRIBUTING-DOCS.md)
+MOCA_EXCLUDED=(specs notes plans archive demos adrs project CONTRIBUTING-DOCS.md
+  # Moca Harness is not on rossoctl.dev for now: the site presents Moca Sandbox
+  # only. Its docs stay in rossoctl/moca; links to them point at GitHub.
+  harness operate/harness operate/day-2 get-started/harness-quickstart.md
+  reference/configuration.md api/CHANGELOG.md
+  explainers/harness-and-sandbox.html explainers/async-fan-out.html)
 MOCA_VERSIONS_FILE="$SITE_DIR/moca_versions.json"
 MOCA_VERSIONED_DOCS="$SITE_DIR/moca_versioned_docs"
 MOCA_VERSIONED_SIDEBARS="$SITE_DIR/moca_versioned_sidebars"
