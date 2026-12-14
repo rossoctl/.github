@@ -21,6 +21,8 @@ if (!dir || !subdir || !base) {
 }
 
 const LINK = /(\]\()([^)\s]+)((?:\s+"[^"]*")?\))/g;
+// A reference-style link definition, `[label]: target "title"`, on a line of its own.
+const REF_DEF = /^( {0,3}\[[^\]]+\]:[ \t]*)(<[^>]*>|\S+)(.*)$/;
 
 function rewriteTarget(fileRel, target) {
   if (/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(target)) return target;
@@ -84,6 +86,17 @@ function rewriteFile(fileRel, text, onChange = () => {}) {
     // A backtick fence's info string may not contain a backtick (CommonMark 4.5).
     if (m && !(m[1][0] === '`' && m[2].includes('`'))) {
       fence = m[1];
+      continue;
+    }
+    const def = REF_DEF.exec(lines[n]);
+    if (def) {
+      const bracketed = def[2].startsWith('<');
+      const target = bracketed ? def[2].slice(1, -1) : def[2];
+      const next = rewriteTarget(fileRel, target);
+      if (next !== target) {
+        onChange();
+        lines[n] = def[1] + (bracketed ? `<${next}>` : next) + def[3];
+      }
       continue;
     }
     lines[n] = rewriteProse(fileRel, lines[n], onChange);

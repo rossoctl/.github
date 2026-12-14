@@ -1,8 +1,9 @@
 # rossoctl website
 
 The **rossoctl** website — a [Docusaurus](https://docusaurus.io/) site deployed to
-GitHub Pages from this repository (`rossoctl/.github`). It hosts the landing /
-ecosystem guide and the product **Docs**.
+GitHub Pages from this repository (`rossoctl/.github`). It hosts the landing page
+(`src/pages/index.tsx`) and one docs section per core project: **Moca Docs** (`/moca/*`) and
+**Cortex Docs** (`/cortex/*`).
 
 > This repo also holds the rossoctl org's community-health files (`profile/`,
 > `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`, and the org
@@ -10,22 +11,32 @@ ecosystem guide and the product **Docs**.
 
 ## Docs are synced, not authored here
 
-The **Docs** section is **not** committed in this repo. It is synced at build time
-from the source of truth — the **`docs/`** folder in
-[`rossoctl/rossoctl`](https://github.com/rossoctl/rossoctl). Edit docs there, not here.
+Neither docs section is committed in this repo. Each is synced at build time from its
+project's repository, its source of truth. Edit the docs there, not here. CI runs
+`npm run sync-docs` before every build (see `.github/workflows/deploy.yaml`), and a daily
+cron rebuilds the site as a fallback.
 
-- `scripts/sync-docs.sh` mirrors `rossoctl/rossoctl:docs/` → `docs/` (git-ignored).
-- CI runs `npm run sync-docs` before every build (see `.github/workflows/deploy.yaml`).
-- Auto-sync: a push to `docs/` in `rossoctl/rossoctl` fires a `repository_dispatch`
-  (`docs-updated`) that rebuilds and redeploys this site. A daily cron is the fallback.
+The old all-in-one **Docs** section (from `rossoctl/rossoctl:docs/`) is retired from the site
+(`docs: false` in `docusaurus.config.ts`). The sync still reads `rossoctl/rossoctl` for
+`CONTRIBUTING.md`, the Contributing page.
+
+### The Cortex section
+
+The **Cortex Docs** section (`/cortex/*`) is synced from `docs/site/` in
+[`rossoctl/cortex`](https://github.com/rossoctl/cortex), into `cortex-docs/` (git-ignored). Only
+`docs/site/` is published. It is a short section: overview, prerequisites, get started, and a
+walkthrough. Links out of it point at the file on GitHub, where the full reference lives. With
+no `docs/site/index.md`, the site builds without the Cortex instance and its navbar item.
 
 ### The Moca section
 
-The **Moca** section (`/moca/*`) is synced the same way, from the `docs/` folder of
+The **Moca Docs** section (`/moca/*`) is synced the same way, from the `docs/` folder of
 [`rossoctl/moca`](https://github.com/rossoctl/moca), into `moca/` (git-ignored):
 
-- The sync leaves out moca's design records: `specs/`, `notes/`, `plans/`, `archive/`, `demos/`,
-  and `adrs/`. They are kept off the pages and out of search.
+- The sync leaves out moca's design records (`specs/`, `notes/`, `plans/`, `archive/`, `demos/`
+  and `adrs/`), its draft project page (`project/`) and its guide for docs contributors
+  (`CONTRIBUTING-DOCS.md`). They are kept off
+  the pages and out of search.
 - Relative links that leave the published tree are rewritten to the file on GitHub
   (`scripts/rewrite-repo-links.mjs`).
 - **Publish guard.** If any file to be published matches moca's denylist, the whole Moca section
@@ -33,14 +44,11 @@ The **Moca** section (`/moca/*`) is synced the same way, from the `docs/` folder
   `SBX[0-9]` plus the patterns in `docs/.publish-denylist`. With no `moca/index.md`, the site
   builds without the Moca instance and its navbar item. Fix the content in `rossoctl/moca`: there
   is no bypass.
-- **Versions.** The sync also publishes moca's newest release (GitHub's "latest", a `vX.Y.Z`
-  tag), through the same guard. It is served at `/moca/*`, and `main` moves to `/moca/next/*`,
-  which search does not index. The sync writes the version files (`moca_versions.json`,
-  `moca_versioned_docs/`, `moca_versioned_sidebars/`, git-ignored), so a new release needs no
-  change here. Until a release passes the guard (v0.10.0 does not), `main` is the only version,
-  at `/moca/*`. A failed lookup of the latest release fails the sync, so the deployed site stays
-  as it was. A banner on every Moca page says which version it is, and links the same page in the
-  other (`src/theme/DocVersionBanner`).
+- **Versions.** For now the site shows one, unversioned Moca Docs section, from `main`, at
+  `/moca/*` (`MOCA_RELEASE` defaults to `none`). `MOCA_RELEASE=latest` (or a `vX.Y.Z` tag) also
+  publishes a release, through the same guard, at `/moca/*`, and moves `main` to
+  `/moca/next/*`, which search does not index. The sync writes the version files
+  (`moca_versions.json`, `moca_versioned_docs/`, `moca_versioned_sidebars/`, git-ignored).
 - A push to `docs/` in `rossoctl/moca`, and a published moca release, send the same
   `docs-updated` dispatch.
 
@@ -73,10 +81,12 @@ npm run sync-docs
 #    b) ...or from a local rossoctl clone, to preview edits you haven't pushed:
 SRC_REPO=/path/to/rossoctl npm run sync-docs
 #    c) Moca from a local clone or another ref (default: rossoctl/moca@main),
-#       and a release (default: the latest, none with MOCA_SRC_REPO):
+#       and a release (default: none, so main is the only version):
 MOCA_SRC_REPO=/path/to/moca npm run sync-docs
 MOCA_REF=<branch-or-tag> npm run sync-docs
-MOCA_RELEASE=<vX.Y.Z|none> npm run sync-docs
+MOCA_RELEASE=<vX.Y.Z|latest|none> npm run sync-docs
+#    d) Cortex Docs from a local cortex clone (default: rossoctl/cortex@main):
+CORTEX_SRC_REPO=/path/to/cortex npm run sync-docs
 
 # 3. Run the dev server with hot reload (docs must be synced first — step 2)
 npm start            # http://localhost:3000/.github/  (Ctrl+C to stop)
@@ -103,14 +113,17 @@ set `baseUrl: '/'` in `docusaurus.config.ts` and add `static/CNAME`.
 
 | Path | Purpose |
 |------|---------|
-| `ecosystem/` | Landing + ecosystem guide (served at `/`) |
-| `docs/` | **Synced** from `rossoctl/rossoctl:docs/` (git-ignored) |
+| `src/pages/index.tsx` | The landing page (served at `/`) |
+| `cortex-docs/` | **Synced** from `rossoctl/cortex:docs/site/` (git-ignored) |
+| `cortex/` | **Synced** Cortex installers, served at `/cortex/install.sh` and `/cortex/install.ps1` (git-ignored) |
+| `docs/` | **Synced** from `rossoctl/rossoctl:docs/`, not published (git-ignored) |
 | `moca/` | **Synced** from `rossoctl/moca:docs/` behind the publish guard (git-ignored) |
 | `moca_versions.json`, `moca_versioned_*/` | **Synced** moca release, from its tag (git-ignored) |
 | `contributing/` | Contributing docs instance |
 | `src/`, `static/` | Theme customizations, CSS, and assets |
 | `scripts/sync-docs.sh` | Docs sync from the source repos |
 | `scripts/rewrite-repo-links.mjs` | Rewrites links that leave a synced tree to GitHub URLs |
+| `scripts/diagrams/` | Draws the docs diagrams as light and dark SVGs, in the site's style (`python3 scripts/diagrams/render.py <out-dir> [name ...]`) |
 
 ## Contributing
 

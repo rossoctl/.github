@@ -10,9 +10,11 @@
 #   contributing/index.md <- rossoctl/rossoctl:CONTRIBUTING.md (Contributing page)
 #   cortex/         <- rossoctl/cortex:scripts/install.sh and install.ps1 (served at
 #                      /cortex/install.sh and /cortex/install.ps1)
+#   cortex-docs/    <- rossoctl/cortex:docs/site/ (Cortex Docs, served at /cortex/*)
 /docs
 /contributing/index.md
 /cortex
+/cortex-docs
 /moca
 /moca_versions.json
 /moca_versioned_docs
@@ -32,3 +34,6 @@ yarn-error.log*
 .env.development.local
 .env.test.local
 .env.production.local
+
+# Python bytecode (scripts/diagrams)
+__pycache__/

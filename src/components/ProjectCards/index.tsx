@@ -2,24 +2,19 @@ import React, {type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import styles from './styles.module.css';
 
-// Project card grid for the landing page's project directory. Each card names
-// a focus project, carries a one- to two-line essence of what the project
-// does, and always shows a "Get started" link to the project's GitHub
-// repository — where the details, instructions, and examples live — plus any
-// further links (sibling repos in a family, a project site) in a muted footer
-// row.
-
-export type ProjectLink = {
-  label: string;
-  href: string;
-};
+// Project cards for the landing page. Each card names a project, says in a line
+// what it is, lists what it gives you, and ends with two calls to action: the
+// project's docs on this site, and its GitHub repository.
 
 export type ProjectCard = {
   name: string;
-  // GitHub repository path, e.g. 'rossoctl/moca'; the card title links there.
+  // GitHub repository path, e.g. 'rossoctl/moca'.
   repo: string;
+  // Site path of the project's docs, e.g. '/moca/'.
+  docs: string;
+  tagline: string;
   description: string;
-  links?: ProjectLink[];
+  points?: string[];
 };
 
 export default function ProjectCards({items}: {items: ProjectCard[]}): ReactNode {
@@ -30,20 +25,28 @@ export default function ProjectCards({items}: {items: ProjectCard[]}): ReactNode
         return (
           <div className={styles.card} key={item.repo}>
             <h3 className={styles.name}>
-              <Link href={repoUrl} target="_blank" rel="noopener noreferrer">
-                {item.name}
-              </Link>
+              <Link to={item.docs}>{item.name}</Link>
             </h3>
+            <p className={styles.tagline}>{item.tagline}</p>
             <p className={styles.desc}>{item.description}</p>
+            {item.points && (
+              <ul className={styles.points}>
+                {item.points.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            )}
             <div className={styles.links}>
-              <Link href={repoUrl} target="_blank" rel="noopener noreferrer">
-                Get started ↗
+              <Link className="button button--primary" to={item.docs}>
+                Get started
               </Link>
-              {item.links?.map((link) => (
-                <Link key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">
-                  {link.label} ↗
-                </Link>
-              ))}
+              <Link
+                className="button button--outline button--primary"
+                href={repoUrl}
+                target="_blank"
+                rel="noopener noreferrer">
+                GitHub
+              </Link>
             </div>
           </div>
         );

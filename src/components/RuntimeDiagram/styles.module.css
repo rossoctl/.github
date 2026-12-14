@@ -1,0 +1,217 @@
+/* Same tokens as the docs diagrams (src/css/custom.css, "DIAGRAMS"). */
+
+.figure {
+  margin: 3.5rem 0 0;
+}
+
+.heading {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 1.25rem;
+}
+
+/* Lines the harness up with the primitives row on the right. */
+.harness {
+  display: flex;
+  flex: 1;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1.9fr);
+  align-items: stretch;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+}
+
+.colLabel {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rosso-dia-muted);
+  margin-bottom: 0.75rem;
+}
+.colWide .colLabel {
+  color: var(--ifm-color-primary);
+}
+
+.card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 64px;
+  padding: 0.7rem 0.75rem;
+  text-align: center;
+  background: var(--rosso-dia-node-bg);
+  border: 1px solid var(--rosso-dia-node-border);
+  border-radius: 6px;
+}
+.accent {
+  border: 1.5px solid var(--ifm-color-primary);
+}
+.ext {
+  background: transparent;
+  border-style: dashed;
+  min-height: 44px;
+}
+.cardTitle {
+  font-weight: 600;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  color: var(--rosso-dia-text);
+}
+.cardSub {
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--rosso-dia-muted);
+}
+
+.group {
+  position: relative;
+  padding: 2rem 0.9rem 0.9rem;
+  border: 1px solid var(--ifm-color-primary);
+  border-radius: 10px;
+  background: var(--rosso-dia-group-bg);
+}
+.groupDashed {
+  border-style: dashed;
+  background: transparent;
+}
+.groupLabel {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.9rem;
+  right: 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ifm-color-primary);
+}
+.groupLabelRight {
+  white-space: nowrap;
+}
+
+.row2,
+.row3,
+.row6 {
+  display: grid;
+  gap: 0.6rem;
+}
+.row2 {
+  grid-template-columns: 1fr 1fr;
+}
+.row3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.row6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0.4rem;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--rosso-dia-text);
+  background: var(--rosso-dia-node-bg);
+  border: 1px solid var(--rosso-dia-node-border);
+  border-radius: 6px;
+}
+
+/* Connectors */
+.down {
+  position: relative;
+  height: 28px;
+}
+.down::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  bottom: 6px;
+  border-left: 1.4px solid var(--rosso-dia-line);
+}
+.down::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 4px);
+  bottom: 1px;
+  border-top: 6px solid var(--rosso-dia-line);
+  border-left: 4.5px solid transparent;
+  border-right: 4.5px solid transparent;
+}
+.across {
+  position: relative;
+}
+.across::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  right: 12px;
+  border-top: 1.4px solid var(--ifm-color-primary);
+}
+.across::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 4.5px);
+  right: 6px;
+  border-left: 7px solid var(--ifm-color-primary);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+
+.caption {
+  margin-top: 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--rosso-doc-lead-color, var(--ifm-font-color-base));
+}
+
+@media (max-width: 900px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+  .across {
+    height: 40px;
+  }
+  .across::before {
+    top: 6px;
+    bottom: 10px;
+    left: 50%;
+    right: auto;
+    border-top: none;
+    border-left: 1.4px solid var(--ifm-color-primary);
+  }
+  .across::after {
+    top: auto;
+    bottom: 4px;
+    right: auto;
+    left: calc(50% - 5px);
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid var(--ifm-color-primary);
+    border-bottom: none;
+  }
+  .row6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .row3 {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,30 +1,28 @@
-/* Project card grid (landing page). Two cards per row inside the 672px
-   .rosso-landing column, collapsing to one on narrow screens. Aesthetic follows
-   the site tokens: 1px emphasis border, brand-red card title, muted footer
-   links, IBM Plex inherited from the doc theme. */
+/* Project cards (landing page): two per row, one on narrow screens. Follows
+   the site tokens: 1px emphasis border, brand-red title, IBM Plex. */
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1rem;
-  margin-top: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  padding: 1.15rem 1.25rem 1rem;
+  gap: 0.75rem;
+  padding: 1.5rem 1.5rem 1.35rem;
   border: 1px solid var(--ifm-color-emphasis-300);
   border-radius: 8px;
-  background: var(--ifm-background-color);
+  background: var(--ifm-background-surface-color);
 }
 
 .name {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: 1.5rem;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.2;
 }
 
 .name a {
@@ -32,30 +30,50 @@
 }
 
 .name a:hover {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
+  opacity: 0.85;
+}
+
+.tagline {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .desc {
-  flex-grow: 1;
   margin: 0;
   font-size: 0.95rem;
-  line-height: 1.55;
-  color: var(--ifm-font-color-base);
+  line-height: 1.6;
+  color: var(--rosso-doc-lead-color, var(--ifm-font-color-base));
+}
+
+.points {
+  flex-grow: 1;
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.925rem;
+  line-height: 1.6;
+}
+
+.points li + li {
+  margin-top: 0.2rem;
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.1rem;
-  font-size: 0.8rem;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
 }
 
-.links a {
-  color: var(--ifm-color-emphasis-800);
-  white-space: nowrap;
+.links :global(.button) {
+  font-weight: 500;
+  font-size: 0.9rem;
 }
 
-.links a:hover {
-  color: var(--ifm-color-primary);
+/* Filled button: white text in both themes (Infima darkens it in dark mode). */
+.links :global(.button--primary:not(.button--outline)),
+.links :global(.button--primary:not(.button--outline):hover) {
+  color: #ffffff;
 }

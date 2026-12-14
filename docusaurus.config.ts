@@ -4,23 +4,6 @@ import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config, PluginConfig} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
-// === Versioning ===
-// The version map is derived from versions.json, which `docusaurus docs:version`
-// writes newest-first. Cutting the next release therefore needs only the snapshot
-// plus that file — no edit here, and no version hard-coded in this config.
-//
-//   the newest release -> /docs/*        labelled "vX.Y (latest)"
-//   an older release   -> /docs/X.Y/*    labelled "vX.Y"
-//   the docs/ folder   -> /docs/dev/*    labelled "dev", synced from rossoctl/rossoctl
-//
-// docs/ is NOT committed here: scripts/sync-docs.sh mirrors it from
-// rossoctl/rossoctl on every build, so "dev" always matches that repo 1:1.
-const versionsFile = path.join(__dirname, 'versions.json');
-const releasedVersions: string[] = fs.existsSync(versionsFile)
-  ? JSON.parse(fs.readFileSync(versionsFile, 'utf8'))
-  : [];
-const LATEST_VERSION = releasedVersions[0];
-
 // === Moca ===
 // moca/ is synced from rossoctl/moca:docs/ by scripts/sync-docs.sh (git-ignored).
 // The sync skips it when the content fails the publish guard, so the Moca docs
@@ -73,12 +56,33 @@ const mocaPlugins: PluginConfig[] = MOCA_ENABLED
     ]
   : [];
 
+// === Cortex ===
+// cortex-docs/ is synced from rossoctl/cortex:docs/site/ by scripts/sync-docs.sh
+// (git-ignored). Like Moca, the instance and its navbar item exist only when the
+// sync wrote cortex-docs/index.md. It is served at /cortex/*, next to the
+// installers the sync copies to /cortex/install.sh and /cortex/install.ps1.
+const CORTEX_ENABLED = fs.existsSync(path.join(__dirname, 'cortex-docs', 'index.md'));
+const cortexPlugins: PluginConfig[] = CORTEX_ENABLED
+  ? [
+      [
+        '@docusaurus/plugin-content-docs',
+        {
+          id: 'cortex',
+          path: 'cortex-docs',
+          routeBasePath: 'cortex',
+          sidebarPath: './sidebarsCortex.ts',
+          editUrl: ({docPath}: {docPath: string}) =>
+            `https://github.com/rossoctl/cortex/edit/main/docs/site/${docPath}`,
+        },
+      ],
+    ]
+  : [];
+
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
 const config: Config = {
   title: 'rossoctl',
-  tagline:
-    'Open source infrastructure for running, connecting, and benchmarking AI agents.',
+  tagline: 'Scalable, secure primitives for building agent systems.',
   favicon: 'img/favicon.svg',
 
   // Note: the `future.v4`/`experimental_faster` (Rspack) bundler is intentionally
@@ -121,92 +125,13 @@ const config: Config = {
     [
       'classic',
       {
-        // === TEMPORARY: docs hidden until ready for public launch ===
-        // The docs aren't ready to go public yet; the landing page and other
-        // pages ship first. `docs: false` stops Docusaurus from generating any
-        // /docs/* routes at all, so they're unreachable by direct URL, search,
-        // and sitemap — not merely hidden from the navbar. Doc authoring
-        // continues upstream in rossoctl/rossoctl:docs/.
-        // TO RESTORE: delete `docs: false` and uncomment the block below.
-        // docs: false,
-        docs: {
-          // Read docs from a local docs/ folder that mirrors the source of
-          // truth 1:1. This folder is NOT committed — scripts/sync-docs.sh syncs
-          // it from rossoctl/rossoctl:docs/ at build time. routeBasePath keeps
-          // the public URLs at /docs/* and the navbar label is "Docs".
-          path: 'docs',
-          routeBasePath: 'docs',
-          sidebarPath: './sidebars.ts',
-          // "Edit this page" has to resolve per version, because the two
-          // versions live in DIFFERENT repositories (#2584):
-          //   dev  -> rossoctl/rossoctl:docs/ — the source of truth, mirrored
-          //           into docs/ here at build time by scripts/sync-docs.sh.
-          //   vX.Y -> this repo: `docusaurus docs:version` writes the snapshot
-          //           to versioned_docs/version-X.Y/, and it is committed here.
-          // A plain string cannot express that. Pointing every version at
-          // rossoctl/rossoctl sent every released page to a path that does not
-          // exist there, so "Edit this page" 404'd on the whole latest version.
-          // `versionDocsDirPath` is the version's content root relative to this
-          // site directory ('docs' for dev, 'versioned_docs/version-X.Y' for a
-          // release), which is exactly the in-repo prefix the snapshot needs.
-          editUrl: ({version, versionDocsDirPath, docPath}) =>
-            version === 'current'
-              ? `https://github.com/rossoctl/rossoctl/tree/main/docs/${docPath}`
-              : `https://github.com/rossoctl/.github/tree/main/${versionDocsDirPath}/${docPath}`,
-          // Versioning: the current (un-versioned) docs are the in-progress
-          // "dev" docs, shown in the header version dropdown. No released
-          // versions exist yet. When the first is cut
-          // (`npm run docusaurus docs:version 0.7`), it becomes the default
-          // "latest" and "dev" stays as the work-in-progress version.
-          // IMPORTANT: providing `exclude` REPLACES Docusaurus's defaults rather
-          // than adding to them, so the defaults are repeated here verbatim. The
-          // '**/_*/**' entry is what keeps docs/_internal/** — the team's plans,
-          // research, retrospectives and QA notes — out of the build. Dropping it
-          // publishes those notes and fails the build on their repo-relative
-          // image links.
-          exclude: [
-            // --- Docusaurus defaults. Do not remove. ---
-            '**/_*.{js,jsx,ts,tsx,md,mdx}',
-            '**/_*/**',
-            '**/*.test.{js,jsx,ts,tsx}',
-            '**/__tests__/**',
-            // --- Legacy locations, pre-restructure. Harmless once upstream has
-            // moved this content under docs/_internal/; kept so this config is
-            // correct whichever order the two PRs land in. ---
-            'superpowers/**',
-            'authbridge/**',
-            'automation-health.md',
-          ],
-          ...(LATEST_VERSION
-            ? {
-                // The newest release is the default at /docs.
-                lastVersion: LATEST_VERSION,
-                versions: {
-                  // Released versions first, then the unreleased "dev" version —
-                  // this object order is the version dropdown order.
-                  ...Object.fromEntries(
-                    releasedVersions.map((v) => [
-                      v,
-                      {
-                        label: v === LATEST_VERSION ? `v${v} (latest)` : `v${v}`,
-                        // Docusaurus already routes the lastVersion at the bare
-                        // /docs and the rest under /docs/<version>. Stating it
-                        // here is deliberate: it documents the URL shape at the
-                        // point a reader looks for it. Keep it.
-                        path: v === LATEST_VERSION ? '' : v,
-                        badge: true,
-                      },
-                    ]),
-                  ),
-                  current: {label: 'dev', path: 'dev', banner: 'unreleased'},
-                },
-              }
-            : {
-                // Before the first version is cut, docs/ is the only version.
-                versions: {current: {label: 'dev'}},
-              }),
-        },
-        // Blog is an EXTERNAL Medium link (see navbar) — no local blog.
+        // The old all-in-one Docs section (synced from rossoctl/rossoctl:docs/)
+        // is retired from the site: the navbar now carries one docs section per
+        // project, Moca Docs and Cortex Docs. `docs: false` stops Docusaurus from
+        // generating any /docs/* routes. versioned_docs/ and versions.json stay
+        // in the repo, unused, until they are removed for good.
+        docs: false,
+        // No local blog.
         blog: false,
         theme: {
           customCss: './src/css/custom.css',
@@ -243,29 +168,9 @@ const config: Config = {
         editUrl: 'https://github.com/Ibrahim2595/rossoctl-website/tree/main/',
       },
     ],
-    // "Ecosystem Guide" — a faithful recreation of rossoctl/ecosystem-guide,
-    // rebranded to rossoctl. This instance IS the site landing experience:
-    // routeBasePath '/' serves it at the site root, and welcome.md (slug '/')
-    // is the homepage, reproducing the upstream Welcome/README page inside the
-    // normal docs layout (left sidebar + content), NOT a custom hero. The
-    // sidebar groups mirror that repo's mkdocs.yml nav. Pages: About,
-    // Onboarding, Key Dates, Content, Resources.
-    [
-      '@docusaurus/plugin-content-docs',
-      {
-        id: 'ecosystem',
-        path: 'ecosystem',
-        routeBasePath: '/',
-        sidebarPath: './sidebarsEcosystem.ts',
-        // "Edit this page" must point at THIS repo: the ecosystem pages (the
-        // landing page among them) are authored here, not in the archived
-        // rossoctl/ecosystem-guide this instance was originally seeded from.
-        // Docusaurus appends the doc's site-relative path (e.g.
-        // 'ecosystem/welcome.mdx') to a string editUrl, so the base is the
-        // repo root — no 'ecosystem/' segment here, or it doubles.
-        editUrl: 'https://github.com/rossoctl/.github/tree/main/',
-      },
-    ],
+    // Cortex docs instance: content synced from rossoctl/cortex:docs/site/ by
+    // scripts/sync-docs.sh, served at /cortex/* (see "=== Cortex ===" above).
+    ...cortexPlugins,
     // Moca docs instance: content synced from rossoctl/moca by
     // scripts/sync-docs.sh, served at /moca/* (see "=== Moca ===" above).
     ...mocaPlugins,
@@ -323,21 +228,6 @@ const config: Config = {
     colorMode: {
       respectPrefersColorScheme: true,
     },
-    // Release banner, above the navbar on every page. "documentation" links to
-    // /docs/, which serves the newest release (lastVersion), so the link keeps
-    // pointing at the current docs without an edit when the next one is cut.
-    // The `id` is the key Docusaurus stores when a reader dismisses the bar:
-    // change it for the next release so the new bar shows to everyone, and
-    // leave it alone otherwise or the bar reappears for people who closed it.
-    // Colours are deliberately NOT set here — `backgroundColor`/`textColor`
-    // render as inline styles, which would override the theme-aware rules in
-    // src/css/custom.css.
-    announcementBar: {
-      id: 'rossoctl-0-8-release',
-      content:
-        '\u{1F389} rossoctl 0.8 is here! Explore the updated <a href="/docs/">documentation \u2192</a>',
-      isCloseable: true,
-    },
     navbar: {
       title: 'rossoctl',
       logo: {
@@ -346,23 +236,8 @@ const config: Config = {
         // clicking the logo/title goes to '/', the landing page
       },
       items: [
-        {
-          type: 'docSidebar',
-          sidebarId: 'docsSidebar',
-          position: 'left',
-          label: 'Documentation',
-        },
-        {
-          // Single "Contributing" page rendered from the contributing docs
-          // instance (docs layout + breadcrumbs). Content mirrors rossoctl's
-          // CONTRIBUTING.md.
-          type: 'docSidebar',
-          sidebarId: 'contributingSidebar',
-          docsPluginId: 'contributing',
-          position: 'left',
-          label: 'Contributing',
-        },
-        // Moca section, present only when moca/ was synced (see MOCA_ENABLED).
+        // One docs section per project. Each is present only when its content
+        // was synced (see MOCA_ENABLED and CORTEX_ENABLED).
         ...(MOCA_ENABLED
           ? [
               {
@@ -370,48 +245,27 @@ const config: Config = {
                 sidebarId: 'mocaSidebar',
                 docsPluginId: 'moca',
                 position: 'left' as const,
-                label: 'Moca',
+                label: 'Moca Docs',
               },
             ]
           : []),
-        {
-          // EXTERNAL blog — opens in a new tab.
-          href: 'https://medium.com/rossoctl-the-agentic-platform',
-          label: 'Blog',
-          position: 'left',
-          target: '_blank',
-          rel: 'noopener noreferrer',
-        },
-        {
-          // EXTERNAL YouTube channel (demos + talks) — opens in a new tab.
-          href: 'https://www.youtube.com/@Rossoctl',
-          label: 'Videos',
-          position: 'left',
-          target: '_blank',
-          rel: 'noopener noreferrer',
-        },
-        {
-          // Docs version selector. Lists the released versions newest-first, then
-          // the unreleased "dev" version, matching the order in the preset above.
-          type: 'docsVersionDropdown',
-          position: 'left',
-          dropdownActiveClassDisabled: true,
-          versions: [...releasedVersions, 'current'],
-        },
+        ...(CORTEX_ENABLED
+          ? [
+              {
+                type: 'docSidebar' as const,
+                sidebarId: 'cortexSidebar',
+                docsPluginId: 'cortex',
+                position: 'left' as const,
+                label: 'Cortex Docs',
+              },
+            ]
+          : []),
         {
           // Live GitHub star count (icon + "N stars"), fetched client-side.
           // See src/components/GitHubStars + theme/NavbarItem/ComponentTypes.
           type: 'custom-gitHubStars',
           position: 'right',
           repo: 'rossoctl/rossoctl',
-        },
-        {
-          // Slack icon + small "Join Slack" label (see .header-slack-link in custom.css).
-          href: 'https://ibm.biz/rossoctl-slack',
-          position: 'right',
-          className: 'header-slack-link',
-          label: 'Join Slack',
-          'aria-label': 'Slack community',
         },
       ],
     },
@@ -423,22 +277,41 @@ const config: Config = {
         width: 22,
         height: 22,
       },
-      // Design footer: brand + a left-aligned row of doc links, no copyright.
-      // (The mock's "Intro to llm-d" is an llm-d template leftover — replaced
-      // with rossoctl-appropriate doc links.)
+      // Brand + a left-aligned row of links, no copyright.
       links: [
         {
           items: [
-            // === TEMPORARY: docs footer links hidden until docs go public. ===
-            // TO RESTORE: uncomment these four links.
-            // {label: 'Documentation', to: '/docs/category/getting-started'},
-            // {label: 'Quickstart', to: '/docs/overview/quickstart'},
-            // {label: 'Architecture', to: '/docs/concepts/architecture'},
-            // {label: 'Guides', to: '/docs/category/guides'},
+            ...(MOCA_ENABLED ? [{label: 'Moca Docs', to: '/moca/'}] : []),
+            ...(CORTEX_ENABLED ? [{label: 'Cortex Docs', to: '/cortex/'}] : []),
+            {label: 'GitHub', href: 'https://github.com/rossoctl'},
             {label: 'Contributing', to: '/contributing'},
           ],
         },
       ],
+    },
+    // One diagram style for every Mermaid diagram on the site, matching the
+    // landing page: IBM Plex, white cards with a thin border, red for rossoctl
+    // components (`class X accent`), red-outlined groups. Mermaid's 'base' theme
+    // takes these variables in both colour modes; src/css/custom.css
+    // ("DIAGRAMS") re-colours them for dark mode and styles the classes.
+    mermaid: {
+      theme: {light: 'base', dark: 'base'},
+      options: {
+        fontFamily: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+        themeVariables: {
+          fontFamily: "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+          fontSize: '14px',
+          primaryColor: '#ffffff',
+          primaryBorderColor: '#c6c6c6',
+          primaryTextColor: '#161616',
+          lineColor: '#8d8d8d',
+          clusterBkg: 'rgba(238, 0, 0, 0.03)',
+          clusterBorder: '#ee0000',
+          edgeLabelBackground: '#f2f2f2',
+          tertiaryColor: '#f2f2f2',
+        },
+        flowchart: {curve: 'basis', padding: 14, nodeSpacing: 36, rankSpacing: 44, htmlLabels: true},
+      },
     },
     prism: {
       theme: prismThemes.github,

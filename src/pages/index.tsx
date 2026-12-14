@@ -1,0 +1,74 @@
+import React, {type ReactNode} from 'react';
+import Layout from '@theme/Layout';
+import ProjectCards, {type ProjectCard} from '@site/src/components/ProjectCards';
+import Roadmap from '@site/src/components/Roadmap';
+import RuntimeDiagram from '@site/src/components/RuntimeDiagram';
+import styles from './index.module.css';
+
+// The site's landing page: what rossoctl is, its two core projects, and where
+// the work is headed.
+
+const projects: ProjectCard[] = [
+  {
+    name: 'Moca',
+    repo: 'rossoctl/moca',
+    docs: '/moca/',
+    tagline: 'Run AI agents safely, at scale.',
+    description:
+      'Moca splits an agent into separate services: the harness that decides, the sandbox that acts, and the session state that remembers.',
+    points: [
+      'Moca Sandbox runs every command an agent issues in a fresh, isolated microVM.',
+      'Moca Harness runs many agent sessions on a few warm workers, and resumes each one where it left off.',
+    ],
+  },
+  {
+    name: 'Cortex',
+    repo: 'rossoctl/cortex',
+    docs: '/cortex/',
+    tagline: 'See and control every call your agents make.',
+    description:
+      "Cortex sits in the agent's request path and sees every model call and tool call, with no change to the agent.",
+    points: [
+      'Shows what each session did, how long it took and what it cost, live.',
+      'Sends smaller requests, so agents spend fewer tokens.',
+      'Applies policy to what agents can do, on a laptop or in a cluster.',
+    ],
+  },
+];
+
+export default function Home(): ReactNode {
+  return (
+    <Layout
+      title="Scalable, secure primitives for agent systems"
+      description="rossoctl is an open source set of scalable, secure primitives for building agent systems.">
+      <main className={styles.page}>
+        <header className={styles.hero}>
+          <h1 className={styles.title}>Scalable, secure primitives for agent systems</h1>
+          <p className={styles.lead}>
+            rossoctl is an open source set of scalable, secure primitives for building agent
+            systems: isolated execution for every command an agent runs, durable sessions that
+            resume anywhere, and visibility, cost and security control on every call. The
+            primitives work under the agents teams already use, such as Claude Code, Codex,
+            OpenCode and Pi, and scale from one developer&apos;s laptop to a whole organization.
+          </p>
+        </header>
+
+        <section className={styles.section} id="core-projects">
+          <h2>Core projects</h2>
+          <ProjectCards items={projects} />
+        </section>
+
+        <section className={styles.section} id="roadmap">
+          <h2>Where we&apos;re headed</h2>
+          <p className={styles.sectionLead}>
+            Agent systems are moving from a few monolithic harnesses to decentralized
+            architectures, where the harness, its state and its execution are separate services
+            built from shared primitives.
+          </p>
+          <Roadmap />
+          <RuntimeDiagram />
+        </section>
+      </main>
+    </Layout>
+  );
+}
