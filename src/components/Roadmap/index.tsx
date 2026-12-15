@@ -37,8 +37,8 @@ const STAGES: Stage[] = [
     title: 'Decentralized architectures',
     body: 'The harness, its state and its execution run as separate services. The harness becomes a building block of larger programs.',
     work: {
-      title: 'Moca and Cortex',
-      body: 'Scalable, stateless harnesses and per-call sandboxes, with control, cost and security on every call.',
+      title: 'Moca Sandbox and Cortex',
+      body: 'A fresh, isolated sandbox for every command an agent runs, with control, cost and security on every call.',
     },
     state: 'next',
   },

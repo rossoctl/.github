@@ -8,7 +8,7 @@
 // ](../../deploy/sbx/README.md) in <dir>/guides/x.md resolves to deploy/sbx/README.md
 // in the repository, outside <subdir>/, so it becomes
 // ](<github-blob-base>/deploy/sbx/README.md). So does a link into an [excluded]
-// entry of <subdir>/ (a folder or file the sync left out). Links inside the
+// entry of <subdir>/ (a folder or file the sync left out, at any depth). Links inside the
 // published tree, absolute URLs, and in-page anchors are left as they are, and so
 // is code (see FENCE below).
 import fs from 'node:fs';
@@ -32,8 +32,11 @@ function rewriteTarget(fileRel, target) {
   if (!p) return target;
   const repoPath = path.posix.normalize(path.posix.join(subdir, path.posix.dirname(fileRel), p));
   const inTree = repoPath === subdir || repoPath.startsWith(subdir + '/');
-  const top = inTree ? repoPath.slice(subdir.length + 1).split('/')[0] : '';
-  if (inTree && !excluded.includes(top)) return target;
+  // An [excluded] entry is a path under <subdir>: a top-level folder or file
+  // (specs, CONTRIBUTING-DOCS.md) or a nested one (operate/harness).
+  const rel = inTree ? repoPath.slice(subdir.length + 1) : '';
+  const isExcluded = excluded.some((e) => rel === e || rel.startsWith(e + '/'));
+  if (inTree && !isExcluded) return target;
   if (repoPath.startsWith('../')) return target; // leaves the repository: leave it alone
   return `${base}/${repoPath}${anchor}`;
 }

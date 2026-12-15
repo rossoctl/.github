@@ -11,15 +11,16 @@ import styles from './index.module.css';
 
 const PROJECTS: ProjectCard[] = [
   {
-    name: 'Moca',
+    name: 'Moca Sandbox',
     repo: 'rossoctl/moca',
     docs: '/moca/',
-    tagline: 'Run AI agents safely, at scale.',
+    tagline: 'Let your coding agent work without giving it your machine.',
     description:
-      'Moca splits an agent into separate services: the harness that decides, the sandbox that acts, and the session state that remembers.',
+      'Your agent stays on your laptop. Every command it runs goes to a fresh, isolated microVM on a service your team hosts.',
     points: [
-      'Moca Sandbox runs every command an agent issues in a fresh, isolated microVM.',
-      'Moca Harness runs many agent sessions on a few warm workers, and resumes each one where it left off.',
+      'Works with Claude Code, OpenCode, Codex, IBM Bob and Pi.',
+      'The microVM holds none of your secrets and reaches only the hosts you allow.',
+      "You get the agent's work back as a patch, and decide what to apply.",
     ],
   },
   {
@@ -55,8 +56,8 @@ export default function Home(): ReactNode {
           <h1 className={styles.title}>Scalable, secure primitives for agent systems</h1>
           <p className={styles.lead}>
             rossoctl is an open source set of scalable, secure primitives for building agent
-            systems: isolated execution for every command an agent runs, durable sessions that
-            resume anywhere, and visibility, cost and security control on every call. The
+            systems: isolated execution for every command an agent runs, and visibility, cost and
+            security control on every call. The
             primitives work under the agents teams already use, such as Claude Code, Codex,
             OpenCode and Pi, and scale from one developer&apos;s laptop to a whole organization.
           </p>
