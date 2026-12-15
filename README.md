@@ -48,11 +48,12 @@ The **Moca Docs** section (`/moca/*`) is synced the same way, from the `docs/` f
   `SBX[0-9]` plus the patterns in `docs/.publish-denylist`. With no `moca/index.md`, the site
   builds without the Moca instance and its navbar item. Fix the content in `rossoctl/moca`: there
   is no bypass.
-- **Versions.** The newest moca release, through the same guard, is published at `/moca/*`, and
-  `main` moves to `/moca/next/*`, which search does not index (`MOCA_RELEASE` defaults to
-  `latest`). The release tag decides the version, so a new release needs no change here. With no
-  publishable release the site shows one, unversioned section from `main` at `/moca/*`. Every
-  Moca page carries a banner naming its version and linking the same page in the other one
+- **Versions.** `main` (the "next" version) is the default at `/moca/*`; the newest moca
+  release, through the same guard, is published at `/moca/vX.Y.Z/*`, which search does not index
+  (`MOCA_RELEASE` defaults to `latest`). The release tag decides the version, so a new release
+  needs no change here. If `main` fails the publish guard the release alone is the default at
+  `/moca/*`; with no publishable release the site shows one, unversioned section from `main`.
+  Every Moca page carries a banner naming its version and linking the same page in the other one
   (`src/theme/DocVersionBanner`). The sync writes the version files (`moca_versions.json`,
   `moca_versioned_docs/`, `moca_versioned_sidebars/`, git-ignored).
 - A push to `docs/` in `rossoctl/moca`, and a published moca release, send the same
@@ -91,8 +92,9 @@ npm run sync-docs
 #    b) ...or from a local rossoctl clone, to preview edits you haven't pushed:
 SRC_REPO=/path/to/rossoctl npm run sync-docs
 #    c) Moca from a local clone or another ref (default: rossoctl/moca@main),
-#       and a release (default: latest, so main moves to /moca/next/*; with a
-#       local MOCA_SRC_REPO the default is none, unless MOCA_RELEASE is set):
+#       and a release (default: latest, so main stays the default at /moca/*
+#       and the release goes to /moca/vX.Y.Z/*; with a local MOCA_SRC_REPO the
+#       default is none, unless MOCA_RELEASE is set):
 MOCA_SRC_REPO=/path/to/moca npm run sync-docs
 MOCA_REF=<branch-or-tag> npm run sync-docs
 MOCA_RELEASE=<vX.Y.Z|latest|none> npm run sync-docs

@@ -13,10 +13,13 @@ import type * as Preset from '@docusaurus/preset-classic';
 // Versions: the sync also publishes the newest moca release, writing
 // moca_versions.json and the moca_versioned_* folders (git-ignored, like moca/):
 //
-//   the newest release -> /moca/*       labelled "vX.Y.Z"
-//   moca/ (main)       -> /moca/next/*  labelled "next"
+//   moca/ (main)       -> /moca/*            labelled "next" (the default)
+//   the newest release -> /moca/vX.Y.Z/*     labelled "vX.Y.Z"
 //
-// With no publishable release, moca/ is the only version and stays at /moca/*.
+// moca changes quickly, so the docs default to the next version (main) and the
+// latest release is one route away. With no publishable "next" content (main
+// failed the publish guard), the release alone is the default at /moca/*. With
+// no publishable release, moca/ is the only version and stays at /moca/*.
 // src/theme/DocVersionBanner says which one a reader is on.
 const mocaVersionsFile = path.join(__dirname, 'moca_versions.json');
 const MOCA_RELEASE: string | undefined = fs.existsSync(mocaVersionsFile)
@@ -40,16 +43,27 @@ const mocaPlugins: PluginConfig[] = MOCA_ENABLED
               ? `https://github.com/rossoctl/moca/edit/main/docs/${docPath}`
               : `https://github.com/rossoctl/moca/blob/v${version}/docs/${docPath}`,
           ...(MOCA_RELEASE
-            ? {
-                lastVersion: MOCA_RELEASE,
-                // main failed the publish guard while the release passed it:
-                // publish the release alone rather than nothing.
-                includeCurrentVersion: MOCA_NEXT,
-                versions: {
-                  [MOCA_RELEASE]: {label: `v${MOCA_RELEASE}`, path: ''},
-                  ...(MOCA_NEXT ? {current: {label: 'next', path: 'next'}} : {}),
-                },
-              }
+            ? MOCA_NEXT
+              ? {
+                  // main is the default at /moca/*; the release sits at its
+                  // version path.
+                  lastVersion: 'current',
+                  includeCurrentVersion: true,
+                  versions: {
+                    current: {label: 'next', path: ''},
+                    [MOCA_RELEASE]: {label: `v${MOCA_RELEASE}`, path: `v${MOCA_RELEASE}`},
+                  },
+                }
+              : {
+                  // main failed the publish guard while the release passed it:
+                  // publish the release alone, as the default, rather than
+                  // nothing.
+                  lastVersion: MOCA_RELEASE,
+                  includeCurrentVersion: false,
+                  versions: {
+                    [MOCA_RELEASE]: {label: `v${MOCA_RELEASE}`, path: ''},
+                  },
+                }
             : {}),
         },
       ],
@@ -155,12 +169,15 @@ const config: Config = {
 
   plugins: [
     // Offline, build-time full-text search. No external service.
-    // Moca's "next" pages repeat the release's, so only the release is indexed
-    // once there is one: a search finds each page once, in the version most
-    // readers run.
+    // Moca's release pages repeat the default "next" pages, so only the default
+    // is indexed once there is a release: a search finds each page once, in the
+    // version readers land on.
     [
       require.resolve('docusaurus-lunr-search'),
-      {languages: ['en'], excludeRoutes: MOCA_RELEASE && MOCA_NEXT ? ['/moca/next/**'] : []},
+      {
+        languages: ['en'],
+        excludeRoutes: MOCA_RELEASE && MOCA_NEXT ? [`/moca/v${MOCA_RELEASE}/**`] : [],
+      },
     ],
     // Dedicated docs instance for the Contributing section, so /contributing
     // renders with the SAME layout as docs (breadcrumb, content position,
@@ -203,12 +220,19 @@ const config: Config = {
                 });
               };
               if (MOCA_RELEASE) {
-                copyHtml(
-                  path.join(__dirname, 'moca_versioned_docs', `version-${MOCA_RELEASE}`),
-                  path.join(outDir, 'moca'),
+                const releaseHtml = path.join(
+                  __dirname,
+                  'moca_versioned_docs',
+                  `version-${MOCA_RELEASE}`,
                 );
-                if (MOCA_NEXT)
-                  copyHtml(path.join(__dirname, 'moca'), path.join(outDir, 'moca', 'next'));
+                if (MOCA_NEXT) {
+                  // next is the default at /moca/*; the release goes to its
+                  // version path, beside it.
+                  copyHtml(path.join(__dirname, 'moca'), path.join(outDir, 'moca'));
+                  copyHtml(releaseHtml, path.join(outDir, 'moca', `v${MOCA_RELEASE}`));
+                } else {
+                  copyHtml(releaseHtml, path.join(outDir, 'moca'));
+                }
               } else {
                 copyHtml(path.join(__dirname, 'moca'), path.join(outDir, 'moca'));
               }
