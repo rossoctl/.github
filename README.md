@@ -48,11 +48,13 @@ The **Moca Docs** section (`/moca/*`) is synced the same way, from the `docs/` f
   `SBX[0-9]` plus the patterns in `docs/.publish-denylist`. With no `moca/index.md`, the site
   builds without the Moca instance and its navbar item. Fix the content in `rossoctl/moca`: there
   is no bypass.
-- **Versions.** For now the site shows one, unversioned Moca Docs section, from `main`, at
-  `/moca/*` (`MOCA_RELEASE` defaults to `none`). `MOCA_RELEASE=latest` (or a `vX.Y.Z` tag) also
-  publishes a release, through the same guard, at `/moca/*`, and moves `main` to
-  `/moca/next/*`, which search does not index. The sync writes the version files
-  (`moca_versions.json`, `moca_versioned_docs/`, `moca_versioned_sidebars/`, git-ignored).
+- **Versions.** The newest moca release, through the same guard, is published at `/moca/*`, and
+  `main` moves to `/moca/next/*`, which search does not index (`MOCA_RELEASE` defaults to
+  `latest`). The release tag decides the version, so a new release needs no change here. With no
+  publishable release the site shows one, unversioned section from `main` at `/moca/*`. Every
+  Moca page carries a banner naming its version and linking the same page in the other one
+  (`src/theme/DocVersionBanner`). The sync writes the version files (`moca_versions.json`,
+  `moca_versioned_docs/`, `moca_versioned_sidebars/`, git-ignored).
 - A push to `docs/` in `rossoctl/moca`, and a published moca release, send the same
   `docs-updated` dispatch.
 
@@ -80,12 +82,17 @@ The **Moca Docs** section (`/moca/*`) is synced the same way, from the `docs/` f
 npm ci
 
 # 2. Pull the Docs + Contributing content (git-ignored, regenerated each build).
+#    The moca sync asks GitHub for its latest release on every run: export a
+#    token (no scopes needed) to get 5,000 requests/hour instead of 60, as
+#    deploy.yaml does.
+export GITHUB_TOKEN=<your-token>
 #    a) From GitHub — no rossoctl clone needed (default branch: main):
 npm run sync-docs
 #    b) ...or from a local rossoctl clone, to preview edits you haven't pushed:
 SRC_REPO=/path/to/rossoctl npm run sync-docs
 #    c) Moca from a local clone or another ref (default: rossoctl/moca@main),
-#       and a release (default: none, so main is the only version):
+#       and a release (default: latest, so main moves to /moca/next/*; with a
+#       local MOCA_SRC_REPO the default is none, unless MOCA_RELEASE is set):
 MOCA_SRC_REPO=/path/to/moca npm run sync-docs
 MOCA_REF=<branch-or-tag> npm run sync-docs
 MOCA_RELEASE=<vX.Y.Z|latest|none> npm run sync-docs

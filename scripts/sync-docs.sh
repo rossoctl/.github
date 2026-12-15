@@ -19,7 +19,7 @@
 #   CORTEX_SRC_REPO=/path/to/local/cortex ./scripts/sync-docs.sh # likewise for cortex
 #   MOCA_SRC_REPO=/path/to/local/moca ./scripts/sync-docs.sh     # likewise for moca
 #   MOCA_REF=<branch|tag> ./scripts/sync-docs.sh                   # moca "next" ref (default: main)
-#   MOCA_RELEASE=<vX.Y.Z|latest|none> ./scripts/sync-docs.sh       # moca release (default: none)
+#   MOCA_RELEASE=<vX.Y.Z|latest|none> ./scripts/sync-docs.sh       # moca release (default: latest)
 
 set -euo pipefail
 
@@ -188,9 +188,10 @@ fi
 # the site publishes "next" alone. A failed lookup of the latest release fails
 # the sync, so a GitHub API outage never moves every page from /moca/* to
 # /moca/next/* and back: the deployed site stays as it was.
-#   MOCA_RELEASE=none    publish "next" only, at /moca/*: the DEFAULT for now, while
-#                        the site shows a single, unversioned Moca Docs section
 #   MOCA_RELEASE=latest  publish the latest release too, which moves main to /moca/next/*
+#                        (the DEFAULT, so the site shows the release and "next")
+#   MOCA_RELEASE=none    publish "next" only, at /moca/* (the default with a local
+#                        MOCA_SRC_REPO, whose ref is not necessarily a release)
 #   MOCA_RELEASE=vX.Y.Z  publish that release
 # The lookup uses GITHUB_TOKEN when set: without it, GitHub allows 60 calls an
 # hour per address, which a shared runner can run out of.
@@ -302,8 +303,10 @@ else
     "https://github.com/rossoctl/moca/blob/$MOCA_REF" "$MOCA_DEST"
 fi
 
-# 4b. The release.
-MOCA_RELEASE="${MOCA_RELEASE:-none}"
+# 4b. The release. By default (latest) the newest release is published and main
+# moves to /moca/next/*. A local MOCA_SRC_REPO has no release to look up, so it
+# publishes "next" alone; an explicit vX.Y.Z still clones that tag.
+MOCA_RELEASE="${MOCA_RELEASE:-latest}"
 if [[ "$MOCA_RELEASE" != latest ]]; then
   MOCA_TAG="$MOCA_RELEASE"
 elif [[ -n "${MOCA_SRC_REPO:-}" ]]; then
