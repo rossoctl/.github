@@ -303,10 +303,11 @@ else
     "https://github.com/rossoctl/moca/blob/$MOCA_REF" "$MOCA_DEST"
 fi
 
-# 4b. The release. By default the newest release is published and main moves to
-# /moca/next/*. A local MOCA_SRC_REPO has no release to look up, so it publishes
-# "next" alone unless MOCA_RELEASE names one.
-if [[ -n "${MOCA_RELEASE:-}" ]]; then
+# 4b. The release. By default (latest) the newest release is published and main
+# moves to /moca/next/*. A local MOCA_SRC_REPO has no release to look up, so it
+# publishes "next" alone; an explicit vX.Y.Z still clones that tag.
+MOCA_RELEASE="${MOCA_RELEASE:-latest}"
+if [[ "$MOCA_RELEASE" != latest ]]; then
   MOCA_TAG="$MOCA_RELEASE"
 elif [[ -n "${MOCA_SRC_REPO:-}" ]]; then
   MOCA_TAG=none

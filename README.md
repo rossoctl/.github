@@ -82,6 +82,10 @@ The **Moca Docs** section (`/moca/*`) is synced the same way, from the `docs/` f
 npm ci
 
 # 2. Pull the Docs + Contributing content (git-ignored, regenerated each build).
+#    The moca sync asks GitHub for its latest release on every run: export a
+#    token (no scopes needed) to get 5,000 requests/hour instead of 60, as
+#    deploy.yaml does.
+export GITHUB_TOKEN=<your-token>
 #    a) From GitHub — no rossoctl clone needed (default branch: main):
 npm run sync-docs
 #    b) ...or from a local rossoctl clone, to preview edits you haven't pushed:
